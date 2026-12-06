@@ -37,9 +37,25 @@ export default function ImageInputControl({
       setIsUploading(true);
       setErrorMsg(null);
       const compressed = await compressImageFile(file, 1600, 0.82);
-      onChange(compressed);
-    } catch {
-      setErrorMsg("Failed to process image. Please try another file.");
+
+      const res = await fetch("/api/upload-image", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ dataUrl: compressed }),
+      });
+      const json = await res.json();
+
+      if (!res.ok || !json.url) {
+        throw new Error(json.error || "Upload failed");
+      }
+
+      onChange(json.url);
+    } catch (err) {
+      const msg =
+        err instanceof Error
+          ? err.message
+          : "Failed to upload image. Please try another file.";
+      setErrorMsg(msg);
     } finally {
       setIsUploading(false);
       if (fileInputRef.current) {
@@ -49,7 +65,7 @@ export default function ImageInputControl({
   };
 
   const isGoogleDrive = value.includes("googleusercontent.com") || value.includes("drive.google.com");
-  const isUpload = value.startsWith("data:image");
+  const isUpload = value.startsWith("data:image") || value.startsWith("/api/media/");
 
   return (
     <div className="p-3.5 bg-linen/70 rounded-xl border border-espresso/15 space-y-2.5">
@@ -87,12 +103,12 @@ export default function ImageInputControl({
           <div className="relative">
             <input
               type="text"
-              value={isUpload ? "[Uploaded Local Image File]" : value}
-              disabled={isUpload}
+              value={value.startsWith("data:image") ? "[Uploaded Local Image File]" : value}
+              disabled={value.startsWith("data:image")}
               onChange={handleUrlChange}
               placeholder={placeholder}
               className={`w-full px-3 py-1.5 text-xs rounded-lg border bg-white focus:border-terracotta outline-none transition ${
-                isUpload
+                value.startsWith("data:image")
                   ? "bg-linen/50 text-charcoal/60 italic border-espresso/10"
                   : "border-espresso/20 text-espresso"
               }`}
@@ -118,9 +134,9 @@ export default function ImageInputControl({
               type="button"
               onClick={() => fileInputRef.current?.click()}
               disabled={isUploading}
-              className="px-3 py-1 bg-espresso hover:bg-terracotta text-white rounded-md text-[11px] font-semibold transition cursor-pointer flex items-center gap-1.5 shadow-xs"
+              className="px-3 py-1 bg-espresso hover:bg-terracotta disabled:opacity-60 text-white rounded-md text-[11px] font-semibold transition cursor-pointer flex items-center gap-1.5 shadow-xs"
             >
-              <span>{isUploading ? "⏳ Compressing..." : "📁 Upload from Device"}</span>
+              <span>{isUploading ? "⏳ Uploading to Live Site..." : "📁 Upload from Device"}</span>
             </button>
 
             {/* Clear / Reset button */}
@@ -134,9 +150,9 @@ export default function ImageInputControl({
               </button>
             )}
 
-            {isUpload && (
+            {value.startsWith("/api/media/") && (
               <span className="text-[10px] text-emerald-700 font-medium">
-                ✓ Stored locally
+                ✓ Synced to GitHub
               </span>
             )}
           </div>

@@ -16,7 +16,7 @@ export default function robots(): MetadataRoute.Robots {
       },
       {
         userAgent: "Googlebot-Image",
-        allow: ["/", "/images/"],
+        allow: ["/", "/images/", "/api/media/"],
       },
     ],
     sitemap: `${baseUrl}/sitemap.xml`,

@@ -17,8 +17,8 @@ import StudioDashboard from "@/components/admin/StudioDashboard";
 import AdminLoginModal from "@/components/admin/AdminLoginModal";
 import { DEFAULT_STUDIO_DATA, StudioData } from "@/data/defaultData";
 
-const STORAGE_KEY = "storiesbyaravind_data_v2";
-const AUTH_STORAGE_KEY = "storiesbyaravind_admin_auth";
+const LEGACY_STORAGE_KEY = "storiesbyaravind_data_v2";
+const LEGACY_AUTH_STORAGE_KEY = "storiesbyaravind_admin_auth";
 
 export default function Home() {
   const [data, setData] = useState<StudioData>(DEFAULT_STUDIO_DATA);
@@ -28,136 +28,160 @@ export default function Home() {
   const [selectedShootForBooking, setSelectedShootForBooking] = useState<string>("");
   const [toastMessage, setToastMessage] = useState<string | null>(null);
 
-  // Hydrate custom edits from localStorage if available
+  // Fetch latest live studio data & server admin session on mount
   useEffect(() => {
+    // Clean up legacy browser-only localStorage so normal & incognito stay identical
     try {
-      const saved = localStorage.getItem(STORAGE_KEY);
-      if (saved) {
-        const parsed = JSON.parse(saved);
-        setData((prev) => {
-          const shootTypes =
-            parsed.shootTypes && parsed.shootTypes.length > 0
-              ? parsed.shootTypes
-              : DEFAULT_STUDIO_DATA.shootTypes;
-
-          const featuredStories =
-            parsed.featuredStories && parsed.featuredStories.length > 0
-              ? parsed.featuredStories
-              : DEFAULT_STUDIO_DATA.featuredStories;
-
-          const heroSlides =
-            parsed.heroSlides && parsed.heroSlides.length > 0
-              ? parsed.heroSlides
-              : DEFAULT_STUDIO_DATA.heroSlides;
-
-          const hampiLocations =
-            parsed.hampiLocations && parsed.hampiLocations.length > 0
-              ? parsed.hampiLocations
-              : DEFAULT_STUDIO_DATA.hampiLocations;
-
-          return {
-            ...prev,
-            ...parsed,
-            heroSlides,
-            hampiLocations,
-            shootTypes,
-            featuredStories,
-            customServiceTags:
-              parsed.customServiceTags && parsed.customServiceTags.length > 0
-                ? parsed.customServiceTags
-                : DEFAULT_STUDIO_DATA.customServiceTags,
-            customEventTags:
-              parsed.customEventTags && parsed.customEventTags.length > 0
-                ? parsed.customEventTags
-                : DEFAULT_STUDIO_DATA.customEventTags,
-          };
-        });
-      }
+      localStorage.removeItem(LEGACY_STORAGE_KEY);
+      sessionStorage.removeItem(LEGACY_AUTH_STORAGE_KEY);
     } catch {
-      // Fallback to default
+      // Ignore storage access errors
     }
 
-    // Check existing auth state
-    try {
-      const authed = sessionStorage.getItem(AUTH_STORAGE_KEY) === "true";
-      if (authed) {
-        setIsAdminLoggedIn(true);
-      }
+    let cancelled = false;
 
-      // Check ?login or ?admin in URL
-      if (typeof window !== "undefined") {
-        const urlParams = new URLSearchParams(window.location.search);
-        if (urlParams.has("login") || urlParams.has("admin")) {
-          if (authed) {
-            setAdminOpen(true);
-          } else {
-            setLoginModalOpen(true);
+    const loadLiveStudioData = async () => {
+      try {
+        const res = await fetch("/api/studio-data", { cache: "no-store" });
+        if (!res.ok) return;
+        const json = await res.json();
+        if (!cancelled && json?.data) {
+          setData(json.data);
+        }
+      } catch {
+        // Fallback to bundled DEFAULT_STUDIO_DATA
+      }
+    };
+
+    const checkAdminSession = async () => {
+      try {
+        const res = await fetch("/api/admin/session", { cache: "no-store" });
+        const json = res.ok ? await res.json() : { authenticated: false };
+        const authed = Boolean(json?.authenticated);
+
+        if (!cancelled) {
+          setIsAdminLoggedIn(authed);
+
+          if (typeof window !== "undefined") {
+            const urlParams = new URLSearchParams(window.location.search);
+            if (urlParams.has("login") || urlParams.has("admin")) {
+              if (authed) {
+                setAdminOpen(true);
+              } else {
+                setLoginModalOpen(true);
+              }
+            }
           }
         }
+      } catch {
+        // Ignore session check failure
       }
-    } catch {
-      // Ignore
-    }
+    };
+
+    loadLiveStudioData();
+    checkAdminSession();
 
     // Secret shortcut: Ctrl+Shift+A or Cmd+Shift+A opens login/admin
     const handleKeyDown = (e: KeyboardEvent) => {
       if ((e.ctrlKey || e.metaKey) && e.shiftKey && (e.key === "A" || e.key === "a")) {
         e.preventDefault();
-        const authed = sessionStorage.getItem(AUTH_STORAGE_KEY) === "true";
-        if (authed) {
-          setAdminOpen(true);
-        } else {
-          setLoginModalOpen(true);
-        }
+        setIsAdminLoggedIn((currentAuthed) => {
+          if (currentAuthed) {
+            setAdminOpen(true);
+          } else {
+            setLoginModalOpen(true);
+          }
+          return currentAuthed;
+        });
       }
     };
 
     window.addEventListener("keydown", handleKeyDown);
-    return () => window.removeEventListener("keydown", handleKeyDown);
+    return () => {
+      cancelled = true;
+      window.removeEventListener("keydown", handleKeyDown);
+    };
   }, []);
 
   const showToast = (msg: string) => {
     setToastMessage(msg);
-    setTimeout(() => setToastMessage(null), 3000);
+    setTimeout(() => setToastMessage(null), 4000);
   };
 
-  const handleSaveData = (newData: StudioData) => {
-    setData(newData);
+  const handleSaveData = async (
+    newData: StudioData
+  ): Promise<{ ok: boolean; error?: string }> => {
     try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(newData));
-      showToast("✓ Studio changes saved successfully!");
-    } catch (err) {
-      console.error("Failed to save state", err);
+      const res = await fetch("/api/studio-data", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ data: newData }),
+      });
+      const json = await res.json();
+
+      if (!res.ok) {
+        const errMsg = json.error || "Failed to save changes to GitHub.";
+        showToast(`⚠️ ${errMsg}`);
+        return { ok: false, error: errMsg };
+      }
+
+      setData(newData);
+      showToast(
+        json.savedTo === "github"
+          ? "✓ Saved live! Visible across all devices & Incognito."
+          : "✓ Studio changes saved locally!"
+      );
+      return { ok: true };
+    } catch {
+      const errMsg = "Network error while saving studio changes.";
+      showToast(`⚠️ ${errMsg}`);
+      return { ok: false, error: errMsg };
     }
   };
 
-  const handleResetData = () => {
-    setData(DEFAULT_STUDIO_DATA);
+  const handleResetData = async (): Promise<{ ok: boolean; error?: string }> => {
     try {
-      localStorage.removeItem(STORAGE_KEY);
-      showToast("✓ Studio reset to defaults.");
-    } catch (err) {
-      console.error("Failed to reset state", err);
+      const res = await fetch("/api/studio-data", { method: "DELETE" });
+      const json = await res.json();
+
+      if (!res.ok) {
+        const errMsg = json.error || "Failed to reset studio defaults.";
+        showToast(`⚠️ ${errMsg}`);
+        return { ok: false, error: errMsg };
+      }
+
+      if (json.data) {
+        setData(json.data);
+      }
+      showToast("✓ Studio reset to factory defaults live!");
+      return { ok: true };
+    } catch {
+      const errMsg = "Network error while resetting studio defaults.";
+      showToast(`⚠️ ${errMsg}`);
+      return { ok: false, error: errMsg };
     }
   };
 
   const handleLoginSuccess = () => {
     setIsAdminLoggedIn(true);
-    sessionStorage.setItem(AUTH_STORAGE_KEY, "true");
     setLoginModalOpen(false);
     setAdminOpen(true);
     showToast("✓ Welcome Arvind! Studio CMS is now active.");
 
-    // Clean up ?login from URL without page reload
+    // Clean up ?login / ?admin from URL without page reload
     if (typeof window !== "undefined" && window.history.replaceState) {
       const cleanUrl = window.location.pathname;
       window.history.replaceState({}, document.title, cleanUrl);
     }
   };
 
-  const handleLogout = () => {
+  const handleLogout = async () => {
+    try {
+      await fetch("/api/admin/logout", { method: "POST" });
+    } catch {
+      // Ignore logout request errors
+    }
     setIsAdminLoggedIn(false);
-    sessionStorage.removeItem(AUTH_STORAGE_KEY);
     setAdminOpen(false);
     showToast("✓ Signed out from Studio CMS.");
   };

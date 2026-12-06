@@ -22,8 +22,8 @@ interface StudioDashboardProps {
   isOpen: boolean;
   onClose: () => void;
   data: StudioData;
-  onSave: (newData: StudioData) => void;
-  onReset: () => void;
+  onSave: (newData: StudioData) => Promise<{ ok: boolean; error?: string }>;
+  onReset: () => Promise<{ ok: boolean; error?: string }>;
   onLogout: () => void;
 }
 
@@ -40,12 +40,15 @@ export default function StudioDashboard({
     "hero" | "pricing" | "shoots" | "gallery" | "hampi" | "stories" | "testimonials" | "faqs" | "profile"
   >("hero");
   const [savedAlert, setSavedAlert] = useState(false);
+  const [isSaving, setIsSaving] = useState(false);
+  const [saveError, setSaveError] = useState<string | null>(null);
   const [previewStory, setPreviewStory] = useState<FeaturedStoryItem | null>(null);
 
   // Keep formData synchronized with current studio data whenever dashboard is opened
   useEffect(() => {
     if (isOpen) {
       setFormData(data);
+      setSaveError(null);
     }
   }, [isOpen, data]);
 
@@ -58,10 +61,20 @@ export default function StudioDashboard({
     }));
   };
 
-  const handleSave = () => {
-    onSave(formData);
-    setSavedAlert(true);
-    setTimeout(() => setSavedAlert(false), 2500);
+  const handleSave = async () => {
+    setIsSaving(true);
+    setSaveError(null);
+    try {
+      const result = await onSave(formData);
+      if (result.ok) {
+        setSavedAlert(true);
+        setTimeout(() => setSavedAlert(false), 3500);
+      } else {
+        setSaveError(result.error || "Failed to sync changes to live site.");
+      }
+    } finally {
+      setIsSaving(false);
+    }
   };
 
   // -------------------- HERO SLIDES --------------------
@@ -505,18 +518,19 @@ export default function StudioDashboard({
         {/* Action Controls */}
         <div className="flex items-center gap-2 self-end sm:self-auto flex-wrap">
           {savedAlert && (
-            <span className="text-xs text-amber-300 font-bold animate-bounce hidden sm:inline">
-              ✓ Saved & Synced!
+            <span className="text-xs text-emerald-300 font-bold hidden sm:inline">
+              ✓ Synced to Live Site!
             </span>
           )}
 
           <button
             type="button"
             onClick={handleSave}
-            className="px-3.5 sm:px-4 py-2 rounded-xl bg-terracotta hover:bg-amber-600 text-white text-xs font-bold transition cursor-pointer shadow-md flex items-center gap-1.5"
+            disabled={isSaving}
+            className="px-3.5 sm:px-4 py-2 rounded-xl bg-terracotta hover:bg-amber-600 disabled:opacity-60 text-white text-xs font-bold transition cursor-pointer shadow-md flex items-center gap-1.5"
           >
-            <span>💾</span>
-            <span>Save All</span>
+            <span>{isSaving ? "⏳" : "💾"}</span>
+            <span>{isSaving ? "Saving Live..." : "Save All"}</span>
           </button>
 
           <button
@@ -538,6 +552,19 @@ export default function StudioDashboard({
           </button>
         </div>
       </header>
+
+      {saveError && (
+        <div className="bg-red-50 border-b border-red-200 px-4 sm:px-6 py-2.5 flex items-center justify-between gap-3 text-xs text-red-700 font-medium shrink-0">
+          <span>⚠️ {saveError}</span>
+          <button
+            type="button"
+            onClick={() => setSaveError(null)}
+            className="text-red-500 hover:text-red-800 font-bold cursor-pointer"
+          >
+            ✕
+          </button>
+        </div>
+      )}
 
       {/* Mobile/Tablet Horizontal Tabs Switcher (visible < lg screens) */}
       <div className="lg:hidden bg-ivory/95 border-b border-espresso/15 px-3 py-2 flex items-center gap-1.5 overflow-x-auto no-scrollbar shrink-0 shadow-xs">
@@ -611,13 +638,24 @@ export default function StudioDashboard({
           <div className="pt-4 border-t border-espresso/10 mt-4 px-2">
             <button
               type="button"
-              onClick={() => {
+              disabled={isSaving}
+              onClick={async () => {
                 if (confirm("Reset ALL images, packages, and copy back to default studio settings?")) {
-                  onReset();
-                  onClose();
+                  setIsSaving(true);
+                  setSaveError(null);
+                  try {
+                    const result = await onReset();
+                    if (result.ok) {
+                      onClose();
+                    } else {
+                      setSaveError(result.error || "Failed to reset studio defaults.");
+                    }
+                  } finally {
+                    setIsSaving(false);
+                  }
                 }
               }}
-              className="w-full py-2.5 text-xs text-red-600 hover:text-red-800 hover:bg-red-50 rounded-lg transition cursor-pointer font-medium text-center border border-red-200/60"
+              className="w-full py-2.5 text-xs text-red-600 hover:text-red-800 hover:bg-red-50 disabled:opacity-50 rounded-lg transition cursor-pointer font-medium text-center border border-red-200/60"
             >
               🔄 Reset to Studio Defaults
             </button>

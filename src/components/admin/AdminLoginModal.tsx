@@ -16,23 +16,35 @@ export default function AdminLoginModal({
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState<string | null>(null);
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
   if (!isOpen) return null;
 
-  const handleLogin = (e: React.FormEvent) => {
+  const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
-    const cleanUser = username.trim().toLowerCase();
-    const cleanPass = password.trim();
+    setError(null);
+    setIsSubmitting(true);
 
-    // Accepted hardcoded credentials
-    const validUsers = ["admin", "arvind", "aravind"];
-    const validPass = ["storiesbyarvind2026", "admin123", "arvind2026"];
+    try {
+      const res = await fetch("/api/admin/login", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ username, password }),
+      });
+      const json = await res.json();
 
-    if (validUsers.includes(cleanUser) && validPass.includes(cleanPass)) {
+      if (!res.ok) {
+        setError(json.error || "Invalid username or password. Please verify your credentials.");
+        return;
+      }
+
       setError(null);
+      setPassword("");
       onLoginSuccess();
-    } else {
-      setError("Invalid username or password. Please verify your credentials.");
+    } catch {
+      setError("Network error while signing in. Please try again.");
+    } finally {
+      setIsSubmitting(false);
     }
   };
 
@@ -103,9 +115,10 @@ export default function AdminLoginModal({
           <div className="pt-2">
             <button
               type="submit"
-              className="w-full bg-terracotta hover:bg-espresso text-white font-bold py-3.5 px-6 rounded-xl transition shadow-md cursor-pointer text-sm"
+              disabled={isSubmitting}
+              className="w-full bg-terracotta hover:bg-espresso disabled:opacity-60 text-white font-bold py-3.5 px-6 rounded-xl transition shadow-md cursor-pointer text-sm"
             >
-              Sign In to Studio Settings →
+              {isSubmitting ? "Signing In..." : "Sign In to Studio Settings →"}
             </button>
           </div>
 
