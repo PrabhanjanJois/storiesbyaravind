@@ -72,7 +72,7 @@
       "title": "Sacred South Indian Muhurtham",
       "tag": "Traditional Wedding",
       "location": "Vijayanagara Mantapa, Hospet",
-      "image": "/images/gallery_sacred_muhurtham_rituals.jpg",
+      "image": "/api/media/cms-1796699306470-mzs90h.jpg",
       "accentText": "Raw emotion over stiff poses",
       "shootLink": "Traditional Wedding Shoot"
     },
@@ -81,7 +81,7 @@
       "title": "Timeless Golden Hour Amidst Ancient Boulders",
       "tag": "Hampi Pre-Wedding",
       "location": "Hemakuta Hill & Tungabhadra, Hampi",
-      "image": "/images/gallery_sunrise_by_the_stone_ruins.jpg",
+      "image": "/api/media/cms-1796699331430-315qey.jpg",
       "accentText": "Cinematic heritage romance",
       "shootLink": "Hampi Heritage Pre-Wedding"
     },
@@ -90,7 +90,7 @@
       "title": "Motherhood & Sacred Jasmine Blessings",
       "tag": "Traditional Seemantham",
       "location": "Hospet",
-      "image": "/images/gallery_traditional_seemantham_glow.jpg",
+      "image": "/api/media/cms-1796699352581-rxcgza.jpg",
       "accentText": "Warmth of family generations",
       "shootLink": "Maternity & Seemantham Shoot"
     },
@@ -99,7 +99,7 @@
       "title": "Milestone First Birthday Joy & Smiles",
       "tag": "Birthday & Family Celebration",
       "location": "Vijayanagara",
-      "image": "/images/gallery_first_birthday_joy.jpg",
+      "image": "/api/media/cms-1796699387744-vg981a.jpg",
       "accentText": "Unscripted childhood innocence",
       "shootLink": "Birthday & Kids Celebration"
     },
@@ -108,26 +108,26 @@
       "title": "Heritage South Indian Bridal Splendor",
       "tag": "Kanyadaan & Mantapa",
       "location": "Hospet, Karnataka",
-      "image": "/images/hero_main.jpg",
+      "image": "/api/media/cms-1796699437589-zbzf4z.jpg",
       "accentText": "Preserved with timeless dignity",
       "shootLink": "Traditional Wedding Shoot"
     }
   ],
-  "founderImage": "/images/founder.jpg",
+  "founderImage": "/api/media/cms-1796697866643-lvr016.jpg",
   "shootTypes": [
     {
       "id": 101,
       "title": "Traditional Wedding Shoot",
       "tag": "Candid • Muhurtham • Reception",
-      "price": "From ₹45,000",
+      "price": "From ₹99,000",
       "desc": "Complete coverage of sacred South Indian wedding rituals, candid family emotions, and grand mantapa celebrations.",
-      "url": "/images/shoot_traditional_wedding_shoot.jpg"
+      "url": "/api/media/cms-1796698382508-n4eyr0.jpg"
     },
     {
       "id": 102,
       "title": "Maternity & Seemantham Shoot",
       "tag": "Candid • Traditional Seemantham",
-      "price": "From ₹18,000",
+      "price": "From ₹25,000",
       "desc": "Warm, emotional portraits celebrating motherhood—whether a traditional home Seemantham ritual or a scenic outdoor shoot.",
       "url": "/images/shoot_maternity_and_seemantham_shoot.jpg"
     },
@@ -143,7 +143,7 @@
       "id": 104,
       "title": "House Warming (Gruhapravesha)",
       "tag": "Candid Pooja • Family Blessings",
-      "price": "From ₹16,000",
+      "price": "From ₹25,000",
       "desc": "Documenting your new home's auspicious Gruhapravesha rituals, Punyahavachanam, and proud family portraits.",
       "url": "https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=800&q=80"
     },
@@ -151,17 +151,17 @@
       "id": 105,
       "title": "Hampi Heritage Pre-Wedding",
       "tag": "Candid Romance • Sunrise Ruins",
-      "price": "From ₹25,000",
+      "price": "From ₹ 60,000",
       "desc": "Romantic, movie-style couple portraits and reels shot across Hampi's historic temples, boulders, and Tungabhadra river.",
       "url": "/images/shoot_hampi_heritage_prewedding.jpg"
     },
     {
       "id": 106,
-      "title": "Naming Ceremony & Engagement",
-      "tag": "Candid Namakarana • Ring Exchange",
-      "price": "From ₹15,000",
-      "desc": "Intimate traditional coverage for baby naming ceremonies, engagements, and half-saree functions.",
-      "url": "https://images.unsplash.com/photo-1511285560929-80b456fea0bc?auto=format&fit=crop&w=800&q=80"
+      "title": "Engagement / ring exchange 💍",
+      "tag": "Engagement ",
+      "price": "₹ 45,000",
+      "desc": "Traditional photography, candid photography, traditional videography, cinematic 4k video \nOntime delevery as promised ✅",
+      "url": "/api/media/cms-1796698838962-uh67ql.jpg"
     }
   ],
   "gallery": [
@@ -217,25 +217,25 @@
     },
     {
       "name": "Muhurtham & Traditional Wedding Coverage",
-      "price": "₹35,000",
+      "price": "₹ 1,10,000",
       "badge": "Wedding Essential",
       "features": [
         "Full Muhurtham & Rituals Coverage",
         "Traditional + Candid Photography",
-        "350+ Color-Graded High-Res Photos",
-        "1 Luxury Hardcover Wedding Album"
+        "350+ Color-Graded High-Res Photos"
       ]
     },
     {
-      "name": "The Complete 2-Day Wedding Story",
-      "price": "₹99,000",
+      "name": "The Complete 3-Day Wedding Story",
+      "price": "1,85,000",
       "badge": "Most Popular",
       "features": [
         "Haldi, Mehendi, Reception & Muhurtham",
         "Candid + Traditional Photo & Cinematic Video",
         "600+ Edited High-Res Photographs",
         "Full HD Wedding Highlight Film + 2 Reels",
-        "Luxury Designer Family Albums"
+        "Luxury Designer Family Albums",
+        "On time delivery  ✅"
       ]
     }
   ],
@@ -369,7 +369,7 @@
       "couple": "Aditi & Varun",
       "location": "Hospet, Karnataka",
       "eventDate": "November 2025",
-      "coverImage": "/images/gallery_sacred_muhurtham_rituals.jpg",
+      "coverImage": "/api/media/cms-1796698999188-unmveh.jpg",
       "summary": "From the fragrant early morning suprabhata pooja to the emotional Jeerakadava (talambralu) and late evening reception, this wedding captured the depth of traditional Kannada Brahmin rituals.",
       "quote": "Arvind made our parents feel so respected and captured our traditions with such dignity.",
       "photos": [
@@ -378,7 +378,7 @@
           "caption": "The auspicious Muhurtham sacred fire and mantras"
         },
         {
-          "url": "/images/shoot_traditional_wedding_shoot.jpg",
+          "url": "/api/media/cms-1796699033850-x9k3tv.jpg",
           "caption": "Bride entering the mantapa surrounded by family blessings"
         },
         {
@@ -441,12 +441,28 @@
       "quote": "Arvind didn't just take photos, he captured our baby's genuine laughter without any annoying flash or fuss.",
       "photos": [
         {
-          "url": "/images/gallery_first_birthday_joy.jpg",
+          "url": "/api/media/cms-1796699083629-8sjckf.jpg",
           "caption": "Pure, unscripted toddler joy during the cake ceremony"
         },
         {
           "url": "/images/shoot_birthday_and_kids_celebration.jpg",
           "caption": "Surrounded by cousins and loving family blessings"
+        },
+        {
+          "url": "/api/media/cms-1796699129730-hmktdr.jpg",
+          "caption": "A special moment from the celebration"
+        },
+        {
+          "url": "/api/media/cms-1796699177530-zujeoy.jpg",
+          "caption": "A special moment from the celebration"
+        },
+        {
+          "url": "/api/media/cms-1796699230281-uof6n8.jpg",
+          "caption": "A special moment from the celebration"
+        },
+        {
+          "url": "/api/media/cms-1796699256238-zuz63r.jpg",
+          "caption": "A special moment from the celebration"
         }
       ]
     },
@@ -464,10 +480,6 @@
         {
           "url": "https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=1200&q=80",
           "caption": "The auspicious boiling milk ritual at dawn"
-        },
-        {
-          "url": "/images/gallery_sacred_muhurtham_rituals.jpg",
-          "caption": "Vastu homam sacred fire and family offerings"
         }
       ]
     }
@@ -541,6 +553,11 @@
       "id": "traditional",
       "name": "Maternity / Birthday / Gruhapravesha",
       "base": 14000
+    },
+    {
+      "id": "event_1796698296448",
+      "name": "Engagement / ring exchange 💍",
+      "base": 0
     }
   ]
 }
